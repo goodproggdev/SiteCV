@@ -173,7 +173,8 @@ jobs:
   # da cui verificare l'affidabilita' — vedi BACKLOG.md TEST-002.
   e2e:
     name: E2E Tests (Playwright)
-    runs-on: ubuntu-latest
+    # ubuntu-latest is 26.04; Playwright has no Chromium build for it yet.
+    runs-on: ubuntu-24.04
     if: github.event_name == 'pull_request'
     continue-on-error: true
     defaults:
@@ -228,6 +229,7 @@ jobs:
           cd backend
           docker build -t cv-backend:test .
 
-      - name: Test docker-compose
+      - name: Test docker compose
         run: |
-          docker-compose config
+          test -f backend/.env || cp backend/.env.example backend/.env
+          docker compose config
