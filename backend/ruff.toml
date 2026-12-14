@@ -1,0 +1,5 @@
+# Ruff 0.16+ accende per default regole (isort, pyupgrade, refactor) che questo
+# backend non segue. Il check in CI resta utile: errori di sintassi e nomi
+# che romperebbero l'esecuzione.
+[lint]
+select = ["E9", "F821", "F822", "F823"]

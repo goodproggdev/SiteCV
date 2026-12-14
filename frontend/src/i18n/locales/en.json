@@ -921,8 +921,8 @@
       "title": "Your CV, ",
       "highlight": "always online",
       "subtitle": ".",
-      "quote": "I put the CV link on LinkedIn. A click opens my page, not an attachment.",
-      "quoteAuthor": "Mark G., Senior Developer",
+      "quote": "Share the CV link instead of a PDF. Anyone who clicks opens the page.",
+      "quoteAuthor": "Nordevit",
       "descriptionPublic": "Explore {{name}}'s professional profile in a modern, fast web format.",
       "descriptionPrivate": "Instead of attaching a PDF, you publish a ",
       "descriptionHighlight": "web page",
@@ -953,7 +953,9 @@
       }
     },
     "testimonials": {
-      "quote": "Nordevit has changed the way I present myself to recruiters. Having a professional link on my LinkedIn profile allowed me to receive much more targeted and high-level offers."
+      "quote": "The CV lives in a link. Anyone who opens it sees the page, not a file to download.",
+      "author": "Nordevit",
+      "role": "An online CV you can share"
     }
   },
   "legal": {
