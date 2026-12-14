@@ -98,7 +98,7 @@ export default function SeoHead() {
     } else if (script) {
       script.remove();
     }
-  }, [alternates.en, alternates.it, canonical, description, indexable, lang, path, title]);
+  }, [alternates.en, alternates.it, canonical, description, indexable, lang, path, pathname, title]);
 
   return null;
 }

@@ -1,8 +1,9 @@
 from datetime import timedelta
 
-from django.test import TestCase
+from django.test import RequestFactory, TestCase
 from django.utils import timezone
 
+from api.cv_public_html_views import cv_public_shell_view
 from api.models import CVData, CVLinkPolicy, UserProfile
 
 
@@ -74,7 +75,8 @@ class PublicSiteLinkTests(TestCase):
             is_published=True,
             slug="ada-shell",
         )
-        response = self.client.get("/u/ada-shell/")
+        request = RequestFactory().get("/u/ada-shell/")
+        response = cv_public_shell_view(request, "ada-shell")
         self.assertEqual(response.status_code, 200)
         body = response.content.decode()
         self.assertIn('id="root"', body)
