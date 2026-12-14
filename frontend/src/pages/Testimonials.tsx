@@ -28,14 +28,14 @@ const Testimonial = () => {
             <img
               className="w-12 h-12 rounded-full border-2 border-gray-200 dark:border-gray-700"
               src="/logo-nordev.png"
-              alt="Marco G."
+              alt={t("components.testimonials.author")}
             />
             <div className="text-left">
               <div className="font-semibold text-gray-900 dark:text-white">
-                Marco G.
+                {t("components.testimonials.author")}
               </div>
               <div className="text-sm text-gray-500 dark:text-gray-400">
-                Senior Software Engineer
+                {t("components.testimonials.role")}
               </div>
             </div>
           </figcaption>
