@@ -65,6 +65,8 @@ FRONTEND_ASSET_ORIGIN = config('FRONTEND_ASSET_ORIGIN', default='').rstrip('/')
 # logo generico della piattaforma. Impostare questa variabile forza un'unica
 # immagine fissa per tutti i CV.
 PUBLIC_CV_OG_IMAGE = config('PUBLIC_CV_OG_IMAGE', default='')
+# Chiave Google Cloud Translation API v2. Vuota = i testi restano nella lingua originale.
+GOOGLE_TRANSLATE_API_KEY = config('GOOGLE_TRANSLATE_API_KEY', default='')
 
 # ==============================================================================
 # JWT & REST FRAMEWORK
@@ -84,6 +86,7 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'anon': '30/min',
         'user': '100/min',
+        'translate': '20/min',
     },
 }
 

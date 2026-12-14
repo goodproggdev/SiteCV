@@ -1,5 +1,6 @@
 import type { CVData as ApiCVRecord } from "../api/types";
 import { normalizeListItem, readSkillsList, readWorkExperienceList, readEducationList } from "./cvTemplateLists";
+import { readHobbies } from "./hobbySalesCards";
 
 /** Stato wizard (stesso shape di `CVWizard` senza import ciclico). */
 export interface WizardCvState {
@@ -7,6 +8,7 @@ export interface WizardCvState {
   experience: unknown[];
   education: unknown[];
   skills: string[];
+  hobbies?: string[];
   uploadedFile?: File | null;
   parsedData?: Record<string, unknown> | null;
   cvId?: number | null;
@@ -52,6 +54,7 @@ export function rawJsonToWizardCvData(raw: Record<string, unknown> | null | unde
     experience: experienceItems as unknown[],
     education: educationItems as unknown[],
     skills,
+    hobbies: readHobbies(raw),
     parsedData: { ...raw },
   };
 }
@@ -108,6 +111,9 @@ export function mergeWizardIntoRawJson(
     work_experience_list: workExperienceList,
     education_list: educationList,
     skills: skillsPayload,
+    ...(Array.isArray(cv.hobbies)
+      ? { hobbies: cv.hobbies.map((hobby) => String(hobby).trim()).filter(Boolean) }
+      : {}),
   };
 }
 

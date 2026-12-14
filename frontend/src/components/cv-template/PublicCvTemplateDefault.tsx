@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useGoogleTranslate } from "../../hooks/useGoogleTranslate";
 import {
   readWorkExperienceList,
   readEducationList,
@@ -15,12 +17,16 @@ import {
   readShowPricing,
 } from "../../utils/cvExtraSections";
 import { readHero, readPersonalInfo, readSocialLinks, readBlogPosts } from "../../utils/cvPublicTemplateData";
+import { downloadCvPdf } from "../../utils/cvPdf";
+import { hobbySalesCards, readHobbies } from "../../utils/hobbySalesCards";
+import { socialProfileUrl } from "../../utils/externalLinks";
 import { getCategoryTheme } from "./categoryTheme";
 import StatCounter from "./StatCounter";
 import {
   MailIcon,
   PhoneIcon,
   PrinterIcon,
+  DownloadIcon,
   CloseIcon,
   InstagramIcon,
   GithubIcon,
@@ -80,6 +86,7 @@ function SidebarNavLink({ href, label }: { href: string; label: string }) {
 }
 
 export default function PublicCvTemplateDefault({ raw }: PublicCvTemplateDefaultProps) {
+  const { t, i18n } = useTranslation();
   const hero = useMemo(() => readHero(raw), [raw]);
   const personalInfo = useMemo(() => readPersonalInfo(raw), [raw]);
   const social = useMemo(() => readSocialLinks(raw), [raw]);
@@ -101,13 +108,37 @@ export default function PublicCvTemplateDefault({ raw }: PublicCvTemplateDefault
   const [activePortfolioIdx, setActivePortfolioIdx] = useState<number | null>(null);
   const activePortfolio = activePortfolioIdx !== null ? portfolio[activePortfolioIdx] : null;
 
+  const uiLang = (i18n.resolvedLanguage || i18n.language || "it").split("-")[0] || "it";
+  const sourceLangRaw = raw._language ?? raw.language;
+  const sourceLang = typeof sourceLangRaw === "string" && sourceLangRaw.trim() ? sourceLangRaw.split("-")[0] : "it";
+  const aboutTranslation = useGoogleTranslate(
+    [hero.aboutWho, hero.aboutDetails],
+    uiLang,
+    sourceLang,
+    uiLang !== sourceLang,
+  );
+  const aboutWho = aboutTranslation?.[0] ?? hero.aboutWho;
+  const aboutDetails = aboutTranslation?.[1] ?? hero.aboutDetails;
+  const cardLang = uiLang === "en" ? "en" : "it";
+  const salesCards = useMemo(() => hobbySalesCards(readHobbies(raw), cardLang), [raw, cardLang]);
+  const profiles = useMemo(
+    () => ({
+      linkedin: socialProfileUrl("linkedin", social.linkedin),
+      github: socialProfileUrl("github", social.github),
+      instagram: socialProfileUrl("instagram", social.instagram),
+      facebook: socialProfileUrl("facebook", social.facebook),
+      twitter: socialProfileUrl("twitter", social.twitter),
+    }),
+    [social],
+  );
+
   const hasResume = workExperience.length > 0 || education.length > 0;
   const hasSkillsOrLangs = skills.length > 0 || languages.length > 0;
   const hasContactInfo =
     !!personalInfo.workEmail || !!personalInfo.personalEmail || !!personalInfo.workNumber ||
     !!social.linkedin || !!social.github || !!social.instagram || !!social.facebook || !!social.twitter;
   const contactEmail = personalInfo.workEmail || personalInfo.personalEmail;
-  const hasSocial = !!(social.linkedin || social.github || social.instagram || social.facebook || social.twitter);
+  const hasSocial = Object.values(profiles).some(Boolean);
 
   return (
     <div className={`min-h-screen bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100 ${BODY_FONT}`}>
@@ -127,53 +158,64 @@ export default function PublicCvTemplateDefault({ raw }: PublicCvTemplateDefault
               {initials(hero.name)}
             </div>
             <h1 className={`${HEADING_FONT} mt-4 text-2xl font-bold leading-tight sm:text-3xl`}>
-              {hero.name || "Il Tuo Nome"}
+              {hero.name || t("publicCv.nameFallback")}
             </h1>
             {hero.subtitle ? (
               <p className="mt-2 font-mono text-xs uppercase tracking-wide text-white/85">{hero.subtitle}</p>
             ) : null}
 
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-gray-900 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl lg:w-auto"
-            >
-              <PrinterIcon className="size-4" />
-              {hero.printResumeLabel}
-            </button>
+            <div className="mt-6 flex w-full flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-gray-900 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl lg:w-auto"
+              >
+                <PrinterIcon className="size-4" />
+                {t("publicCv.print")}
+              </button>
+              <button
+                type="button"
+                onClick={() => downloadCvPdf(raw)}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/40 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20 lg:w-auto"
+              >
+                <DownloadIcon className="size-4" />
+                {t("publicCv.download")}
+              </button>
+            </div>
 
             <nav className="mt-8 w-full space-y-0.5">
-              <SidebarNavLink href="#home" label="Home" />
-              <SidebarNavLink href="#chi-sono" label="Chi Sono" />
-              {hasResume ? <SidebarNavLink href="#resume" label="Resume" /> : null}
-              {portfolio.length > 0 ? <SidebarNavLink href="#portfolio" label="Portfolio" /> : null}
-              {hasContactInfo ? <SidebarNavLink href="#contatti" label="Contatti" /> : null}
+              <SidebarNavLink href="#home" label={t("publicCv.nav.home")} />
+              <SidebarNavLink href="#chi-sono" label={t("publicCv.nav.about")} />
+              {hasResume ? <SidebarNavLink href="#resume" label={t("publicCv.nav.resume")} /> : null}
+              {salesCards.length > 0 ? <SidebarNavLink href="#interessi" label={t("publicCv.nav.interests")} /> : null}
+              {portfolio.length > 0 ? <SidebarNavLink href="#portfolio" label={t("publicCv.nav.portfolio")} /> : null}
+              {hasContactInfo ? <SidebarNavLink href="#contatti" label={t("publicCv.nav.contact")} /> : null}
             </nav>
 
             {hasSocial ? (
               <div className="mt-8 flex w-full items-center justify-center gap-4 border-t border-white/20 pt-6 lg:justify-start">
-                {social.linkedin ? (
-                  <a href={social.linkedin} target="_blank" rel="noreferrer" className="text-white/80 hover:text-white">
+                {profiles.linkedin ? (
+                  <a href={profiles.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-white/80 hover:text-white">
                     <LinkedinIcon className="size-5" />
                   </a>
                 ) : null}
-                {social.github ? (
-                  <a href={social.github} target="_blank" rel="noreferrer" className="text-white/80 hover:text-white">
+                {profiles.github ? (
+                  <a href={profiles.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="text-white/80 hover:text-white">
                     <GithubIcon className="size-5" />
                   </a>
                 ) : null}
-                {social.instagram ? (
-                  <a href={social.instagram} target="_blank" rel="noreferrer" className="text-white/80 hover:text-white">
+                {profiles.instagram ? (
+                  <a href={profiles.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="text-white/80 hover:text-white">
                     <InstagramIcon className="size-5" />
                   </a>
                 ) : null}
-                {social.facebook ? (
-                  <a href={social.facebook} target="_blank" rel="noreferrer" className="text-white/80 hover:text-white">
+                {profiles.facebook ? (
+                  <a href={profiles.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="text-white/80 hover:text-white">
                     <FacebookIcon className="size-5" />
                   </a>
                 ) : null}
-                {social.twitter ? (
-                  <a href={social.twitter} target="_blank" rel="noreferrer" className="text-white/80 hover:text-white">
+                {profiles.twitter ? (
+                  <a href={profiles.twitter} target="_blank" rel="noopener noreferrer" aria-label="X" className="text-white/80 hover:text-white">
                     <TwitterIcon className="size-5" />
                   </a>
                 ) : null}
@@ -188,32 +230,32 @@ export default function PublicCvTemplateDefault({ raw }: PublicCvTemplateDefault
           {(hero.aboutWho || hero.aboutDetails || hasContactInfo) ? (
             <section id="chi-sono" className="px-6 py-16 sm:px-10 sm:py-24">
               <div className="mx-auto max-w-4xl">
-                <SectionTitle eyebrow="About" title={hero.whoAmILabel} accentText={theme.accentText} />
+                <SectionTitle eyebrow={t("publicCv.aboutEyebrow")} title={t("publicCv.aboutTitle")} accentText={theme.accentText} />
                 <div className="grid grid-cols-1 gap-10 lg:grid-cols-3">
                   <div className="lg:col-span-2">
-                    {hero.aboutWho ? (
-                      <p className="text-xl font-semibold leading-snug text-gray-900 dark:text-white">{hero.aboutWho}</p>
+                    {aboutWho ? (
+                      <p className="text-xl font-semibold leading-snug text-gray-900 dark:text-white">{aboutWho}</p>
                     ) : null}
-                    {hero.aboutDetails ? (
-                      <p className="mt-4 text-base leading-relaxed text-gray-600 dark:text-gray-300">{hero.aboutDetails}</p>
+                    {aboutDetails ? (
+                      <p className="mt-4 text-base leading-relaxed text-gray-600 dark:text-gray-300">{aboutDetails}</p>
                     ) : null}
                   </div>
                   {hasContactInfo ? (
                     <div className={`rounded-2xl border ${theme.border} ${theme.accentSoftBg} p-6`}>
                       <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
-                        Info Personali
+                        {t("publicCv.personalInfo")}
                       </h3>
                       <dl className="mt-4 space-y-3 text-sm">
                         {personalInfo.birthdate ? (
                           <div className="flex justify-between gap-3">
-                            <dt className="text-gray-500 dark:text-gray-400">Data di nascita</dt>
+                            <dt className="text-gray-500 dark:text-gray-400">{t("publicCv.birthdate")}</dt>
                             <dd className="font-medium text-gray-900 dark:text-white">{personalInfo.birthdate}</dd>
                           </div>
                         ) : null}
                         {contactEmail ? (
                           <div className="flex items-center justify-between gap-3">
                             <dt className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
-                              <MailIcon className="size-3.5" /> Email
+                              <MailIcon className="size-3.5" /> {t("publicCv.email")}
                             </dt>
                             <dd className="truncate font-medium text-gray-900 dark:text-white">
                               <a href={`mailto:${contactEmail}`} className="hover:underline">
@@ -225,7 +267,7 @@ export default function PublicCvTemplateDefault({ raw }: PublicCvTemplateDefault
                         {personalInfo.workNumber ? (
                           <div className="flex items-center justify-between gap-3">
                             <dt className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
-                              <PhoneIcon className="size-3.5" /> Telefono
+                              <PhoneIcon className="size-3.5" /> {t("publicCv.phone")}
                             </dt>
                             <dd className="font-medium text-gray-900 dark:text-white">
                               <a href={`tel:${personalInfo.workNumber}`} className="hover:underline">
@@ -237,6 +279,23 @@ export default function PublicCvTemplateDefault({ raw }: PublicCvTemplateDefault
                       </dl>
                     </div>
                   ) : null}
+                </div>
+              </div>
+            </section>
+          ) : null}
+
+          {salesCards.length > 0 ? (
+            <section id="interessi" className="px-6 py-16 sm:px-10 sm:py-24">
+              <div className="mx-auto max-w-4xl">
+                <SectionTitle eyebrow={t("publicCv.salesEyebrow")} title={t("publicCv.salesTitle")} accentText={theme.accentText} />
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  {salesCards.map((card) => (
+                    <article key={card.hobby} className={`rounded-2xl border ${theme.border} p-6`}>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{card.hobby}</p>
+                      <h3 className={`${HEADING_FONT} mt-2 text-xl font-bold text-gray-900 dark:text-white`}>{card.title}</h3>
+                      <p className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300">{card.pitch}</p>
+                    </article>
+                  ))}
                 </div>
               </div>
             </section>
@@ -264,7 +323,7 @@ export default function PublicCvTemplateDefault({ raw }: PublicCvTemplateDefault
           {expertise.length > 0 ? (
             <section className="px-6 py-16 sm:px-10 sm:py-24">
               <div className="mx-auto max-w-4xl">
-                <SectionTitle eyebrow="My Expertise" title="Le Mie Competenze Chiave" accentText={theme.accentText} />
+                <SectionTitle eyebrow={t("publicCv.expertiseEyebrow")} title={t("publicCv.expertiseTitle")} accentText={theme.accentText} />
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   {expertise.map((item, idx) => (
                     <div
@@ -289,7 +348,7 @@ export default function PublicCvTemplateDefault({ raw }: PublicCvTemplateDefault
           {portfolio.length > 0 ? (
             <section id="portfolio" className="bg-gray-50 px-6 py-16 dark:bg-gray-900/40 sm:px-10 sm:py-24">
               <div className="mx-auto max-w-4xl">
-                <SectionTitle eyebrow="Portfolio" title="My Portfolio" accentText={theme.accentText} />
+                <SectionTitle eyebrow={t("publicCv.portfolioEyebrow")} title={t("publicCv.portfolioTitle")} accentText={theme.accentText} />
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   {portfolio.map((item, idx) => {
                     const validImage = /^https?:\/\//.test(item.image);
@@ -325,12 +384,12 @@ export default function PublicCvTemplateDefault({ raw }: PublicCvTemplateDefault
           {hasResume ? (
             <section id="resume" className="px-6 py-16 sm:px-10 sm:py-24">
               <div className="mx-auto max-w-4xl">
-                <SectionTitle eyebrow="Resume" title="My Resume" accentText={theme.accentText} />
+                <SectionTitle eyebrow={t("publicCv.resumeEyebrow")} title={t("publicCv.resumeTitle")} accentText={theme.accentText} />
                 <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
                   {workExperience.length > 0 ? (
                     <div>
                       <h3 className={`${HEADING_FONT} mb-5 text-lg font-bold text-gray-800 dark:text-gray-200`}>
-                        Esperienze Lavorative
+                        {t("publicCv.work")}
                       </h3>
                       <ol className="space-y-6 border-l-2 border-gray-200 pl-5 dark:border-gray-700">
                         {workExperience.map((item, idx) => (
@@ -351,7 +410,7 @@ export default function PublicCvTemplateDefault({ raw }: PublicCvTemplateDefault
                   {education.length > 0 ? (
                     <div>
                       <h3 className={`${HEADING_FONT} mb-5 text-lg font-bold text-gray-800 dark:text-gray-200`}>
-                        Formazione
+                        {t("publicCv.education")}
                       </h3>
                       <ol className="space-y-6 border-l-2 border-gray-200 pl-5 dark:border-gray-700">
                         {education.map((item, idx) => (
@@ -380,7 +439,7 @@ export default function PublicCvTemplateDefault({ raw }: PublicCvTemplateDefault
               <div className="mx-auto grid max-w-4xl grid-cols-1 gap-10 lg:grid-cols-2">
                 {skills.length > 0 ? (
                   <div>
-                    <SectionTitle eyebrow="Skills" title="Competenze" accentText={theme.accentText} />
+                    <SectionTitle eyebrow={t("publicCv.skillsEyebrow")} title={t("publicCv.skillsTitle")} accentText={theme.accentText} />
                     <div className="-mt-4 flex flex-wrap gap-2">
                       {skills.map((s, idx) => (
                         <span key={`${s.name}-${idx}`} className={`rounded-full px-3 py-1.5 text-sm font-medium ${theme.chipBg}`}>
@@ -393,7 +452,7 @@ export default function PublicCvTemplateDefault({ raw }: PublicCvTemplateDefault
                 ) : null}
                 {languages.length > 0 ? (
                   <div>
-                    <SectionTitle eyebrow="Languages" title="Lingue" accentText={theme.accentText} />
+                    <SectionTitle eyebrow={t("publicCv.languagesEyebrow")} title={t("publicCv.languagesTitle")} accentText={theme.accentText} />
                     <div className="-mt-4 flex flex-wrap gap-2">
                       {languages.map((l, idx) => (
                         <span key={`${l.name}-${idx}`} className={`rounded-full px-3 py-1.5 text-sm font-medium ${theme.chipBg}`}>
@@ -412,7 +471,7 @@ export default function PublicCvTemplateDefault({ raw }: PublicCvTemplateDefault
           {services.length > 0 ? (
             <section className="px-6 py-16 sm:px-10 sm:py-24">
               <div className="mx-auto max-w-4xl">
-                <SectionTitle eyebrow="Services" title="My Services" accentText={theme.accentText} />
+                <SectionTitle eyebrow={t("publicCv.servicesEyebrow")} title={t("publicCv.servicesTitle")} accentText={theme.accentText} />
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   {services.map((item, idx) => (
                     <div key={`${item.title}-${idx}`} className={`rounded-2xl border ${theme.border} p-6`}>
@@ -425,13 +484,13 @@ export default function PublicCvTemplateDefault({ raw }: PublicCvTemplateDefault
                 </div>
                 {contactEmail ? (
                   <div className={`mt-10 rounded-2xl bg-gradient-to-r ${theme.heroGradient} p-8 text-center text-white`}>
-                    <p className="text-lg font-semibold sm:text-xl">Disponibile per nuovi progetti.</p>
+                    <p className="text-lg font-semibold sm:text-xl">{t("publicCv.available")}</p>
                     <a
                       href={`mailto:${contactEmail}`}
                       className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-gray-900 shadow-lg transition hover:-translate-y-0.5"
                     >
                       <MailIcon className="size-4" />
-                      Contattami
+                      {t("publicCv.contactMe")}
                     </a>
                   </div>
                 ) : null}
@@ -443,7 +502,7 @@ export default function PublicCvTemplateDefault({ raw }: PublicCvTemplateDefault
           {pricingPacks.length > 0 ? (
             <section className="bg-gray-50 px-6 py-16 dark:bg-gray-900/40 sm:px-10 sm:py-24">
               <div className="mx-auto max-w-4xl">
-                <SectionTitle eyebrow="Pricing" title="Tariffe" accentText={theme.accentText} />
+                <SectionTitle eyebrow={t("publicCv.pricingEyebrow")} title={t("publicCv.pricingTitle")} accentText={theme.accentText} />
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                   {pricingPacks.map((pack, idx) => (
                     <div
@@ -466,7 +525,7 @@ export default function PublicCvTemplateDefault({ raw }: PublicCvTemplateDefault
                           href={`mailto:${contactEmail}?subject=${encodeURIComponent(pack.title)}`}
                           className={`mt-5 inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-semibold text-white ${theme.accentBg} ${theme.accentBgHover}`}
                         >
-                          Parliamone
+                          {t("publicCv.letsTalk")}
                         </a>
                       ) : null}
                     </div>
@@ -480,7 +539,7 @@ export default function PublicCvTemplateDefault({ raw }: PublicCvTemplateDefault
           {blogPosts.length > 0 ? (
             <section className="px-6 py-16 sm:px-10 sm:py-24">
               <div className="mx-auto max-w-4xl">
-                <SectionTitle eyebrow="News" title="Novità" accentText={theme.accentText} />
+                <SectionTitle eyebrow={t("publicCv.newsEyebrow")} title={t("publicCv.newsTitle")} accentText={theme.accentText} />
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   {blogPosts.map((post, idx) => (
                     <div key={`${post.title}-${idx}`} className="overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-700">
@@ -508,11 +567,11 @@ export default function PublicCvTemplateDefault({ raw }: PublicCvTemplateDefault
                 className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white ${theme.accentBg} ${theme.accentBgHover}`}
               >
                 <MailIcon className="size-4" />
-                Contattami
+                {t("publicCv.contactMe")}
               </a>
             ) : null}
             <p className="mt-6 text-xs text-gray-500 dark:text-gray-400">
-              Pagina generata con Nordevit — {hero.name || "CV Digitale"}
+              {t("publicCv.generatedWith", { name: hero.name || t("publicCv.nameFallback") })}
             </p>
           </footer>
         </main>
@@ -532,6 +591,7 @@ export default function PublicCvTemplateDefault({ raw }: PublicCvTemplateDefault
               type="button"
               onClick={() => setActivePortfolioIdx(null)}
               className="absolute right-3 top-3 z-10 rounded-full bg-black/40 p-1.5 text-white hover:bg-black/60"
+              aria-label={t("publicCv.close")}
             >
               <CloseIcon className="size-4" />
             </button>

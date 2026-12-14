@@ -363,16 +363,41 @@ export async function createCheckoutSession(
 // CV LINK POLICY API
 // ==============================================================================
 
+export type CVLinkPolicyResponse = {
+	  cv_id?: number;
+	  slug?: string;
+	  visibility: "public_with_expiry" | "private_tokenized" | string;
+	  access_token?: string | null;
+	  expires_at?: string | null;
+	  is_revoked?: boolean;
+	  public_url?: string;
+	  message?: string;
+};
+
+export async function getCVLinkPolicy(cvId: number): Promise<CVLinkPolicyResponse> {
+	  const { data } = await api.get<CVLinkPolicyResponse>(`${API_V1_PREFIX}/cv/${cvId}/link-policy/`);
+	  return data;
+}
+
 export async function updateCVLinkPolicy(
 	  cvId: number,
 	  visibility: "public_with_expiry" | "private_tokenized",
 	  expiryMonths: number,
-	): Promise<{ visibility: string; access_token: string | null; expires_at: string | null }> {
-	  const { data } = await api.put(`${API_V1_PREFIX}/cv/${cvId}/link-policy/`, {
+	): Promise<CVLinkPolicyResponse> {
+	  const { data } = await api.put<CVLinkPolicyResponse>(`${API_V1_PREFIX}/cv/${cvId}/link-policy/`, {
 		      visibility,
 		      expiry_months: expiryMonths,
 	  });
 	  return data;
+}
+
+export async function regenerateCVToken(cvId: number): Promise<{ access_token: string }> {
+	  const { data } = await api.post<{ access_token: string }>(`${API_V1_PREFIX}/cv/${cvId}/regenerate-token/`, {});
+	  return data;
+}
+
+export async function revokeCVAccess(cvId: number): Promise<void> {
+	  await api.post(`${API_V1_PREFIX}/cv/${cvId}/revoke/`, {});
 }
 
 // ==============================================================================

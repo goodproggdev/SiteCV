@@ -41,6 +41,14 @@
       "dest": "backend/mybackend/wsgi.py"
     },
     {
+      "src": "/robots.txt",
+      "dest": "backend/mybackend/wsgi.py"
+    },
+    {
+      "src": "/sitemap.xml",
+      "dest": "backend/mybackend/wsgi.py"
+    },
+    {
       "src": "/assets/(.*)",
       "dest": "frontend/assets/$1"
     },

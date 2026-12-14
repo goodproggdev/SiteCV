@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .cv_public_html_views import cv_og_image_view
+from .translate_views import translate_view
 from .views import (
     CVDashboardView,
     CVDetailView,
@@ -61,4 +62,7 @@ urlpatterns = [
 
     # Resume Matching
     path('match-resume/', match_resume, name='match_resume'),
+
+    # Traduzione (Google Cloud Translation API, chiave solo sul server)
+    path('translate/', translate_view, name='translate'),
 ]

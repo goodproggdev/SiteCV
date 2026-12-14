@@ -1,10 +1,26 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
-import { listEntitlements, type Entitlement } from '../api/cvApi';
+import {
+  getCVLinkPolicy,
+  getMyCVList,
+  listEntitlements,
+  regenerateCVToken,
+  revokeCVAccess,
+  updateCVLinkPolicy,
+  type Entitlement,
+} from '../api/cvApi';
+import type { CVData } from '../api/types';
 import AccountPanel from '../features/settings/AccountPanel';
 
 type SettingsTab = 'account' | 'privacy' | 'billing' | 'language';
+type LinkVisibility = 'public_with_expiry' | 'private_tokenized';
+
+type PolicyView = {
+  visibility: LinkVisibility;
+  accessToken: string | null;
+  publicUrl: string;
+};
 
 const VALID_TABS: SettingsTab[] = ['account', 'privacy', 'billing', 'language'];
 
@@ -13,9 +29,13 @@ export default function Settings() {
   const { lang = 'it' } = useParams<{ lang?: string }>();
   const [searchParams] = useSearchParams();
   const [tab, setTab] = useState<SettingsTab>('account');
-  const [linkVisibility, setLinkVisibility] = useState<'publicWithExpiry' | 'privateTokenized'>('publicWithExpiry');
   const [expiryMonths, setExpiryMonths] = useState(12);
-  const [accessToken, setAccessToken] = useState('cv-token-xyz123');
+  const [cvs, setCvs] = useState<CVData[]>([]);
+  const [selectedCvId, setSelectedCvId] = useState<number | null>(null);
+  const [policy, setPolicy] = useState<PolicyView | null>(null);
+  const [privacyLoading, setPrivacyLoading] = useState(false);
+  const [privacyError, setPrivacyError] = useState<string | null>(null);
+  const [linkCopied, setLinkCopied] = useState(false);
   const [entitlements, setEntitlements] = useState<Entitlement[]>([]);
   const [billingLoading, setBillingLoading] = useState(true);
 
@@ -37,16 +57,105 @@ export default function Settings() {
     (e) => e.is_active && e.feature === 'cv_publish' && (!e.expires_at || new Date(e.expires_at) > new Date()),
   );
 
+  useEffect(() => {
+    let cancelled = false;
+    getMyCVList()
+      .then((list) => {
+        if (cancelled) return;
+        setCvs(list);
+        setSelectedCvId((current) => current ?? list[0]?.id ?? null);
+      })
+      .catch(() => {
+        if (!cancelled) setCvs([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (selectedCvId == null) return;
+    let cancelled = false;
+    setPrivacyLoading(true);
+    setPrivacyError(null);
+    getCVLinkPolicy(selectedCvId)
+      .then((data) => {
+        if (cancelled) return;
+        setPolicy({
+          visibility: data.visibility === 'private_tokenized' ? 'private_tokenized' : 'public_with_expiry',
+          accessToken: data.access_token ?? null,
+          publicUrl: data.public_url ?? '',
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setPrivacyError(t('settings.privacy.loadError'));
+      })
+      .finally(() => {
+        if (!cancelled) setPrivacyLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedCvId, t]);
+
+  const applyPolicy = async (visibility: LinkVisibility, months: number) => {
+    if (selectedCvId == null) return;
+    setPrivacyError(null);
+    const updated = await updateCVLinkPolicy(selectedCvId, visibility, months);
+    const fresh = await getCVLinkPolicy(selectedCvId);
+    setPolicy({
+      visibility: fresh.visibility === 'private_tokenized' ? 'private_tokenized' : 'public_with_expiry',
+      accessToken: fresh.access_token ?? null,
+      publicUrl: fresh.public_url || updated.public_url || '',
+    });
+  };
+
+  const handleVisibility = (visibility: LinkVisibility) => {
+    void applyPolicy(visibility, expiryMonths).catch(() => setPrivacyError(t('settings.privacy.loadError')));
+  };
+
+  const handleExpiry = (months: number) => {
+    setExpiryMonths(months);
+    if (policy?.visibility === 'public_with_expiry') {
+      void applyPolicy('public_with_expiry', months).catch(() => setPrivacyError(t('settings.privacy.loadError')));
+    }
+  };
+
   const handleRegenerateToken = () => {
-    setAccessToken(`cv-token-${Math.random().toString(36).substring(2, 15)}`);
+    if (selectedCvId == null) return;
+    void regenerateCVToken(selectedCvId)
+      .then(() => getCVLinkPolicy(selectedCvId))
+      .then((fresh) => {
+        setPolicy({
+          visibility: 'private_tokenized',
+          accessToken: fresh.access_token ?? null,
+          publicUrl: fresh.public_url ?? '',
+        });
+      })
+      .catch(() => setPrivacyError(t('settings.privacy.loadError')));
   };
 
   const handleCopyLink = () => {
-    const link =
-      linkVisibility === 'publicWithExpiry'
-        ? `${window.location.origin}/cv/public/${accessToken}`
-        : `${window.location.origin}/cv/private/${accessToken}`;
-    void navigator.clipboard.writeText(link);
+    if (!policy?.publicUrl) return;
+    void navigator.clipboard.writeText(policy.publicUrl).then(() => {
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2000);
+    });
+  };
+
+  const handleRevoke = () => {
+    if (selectedCvId == null) return;
+    if (!confirm(t('settings.privacy.revoke.confirm'))) return;
+    void revokeCVAccess(selectedCvId)
+      .then(() => getCVLinkPolicy(selectedCvId))
+      .then((fresh) => {
+        setPolicy({
+          visibility: fresh.visibility === 'private_tokenized' ? 'private_tokenized' : 'public_with_expiry',
+          accessToken: fresh.access_token ?? null,
+          publicUrl: fresh.public_url ?? '',
+        });
+      })
+      .catch(() => setPrivacyError(t('settings.privacy.loadError')));
   };
 
   const tabs: { id: SettingsTab; label: string }[] = [
@@ -103,15 +212,45 @@ export default function Settings() {
             <div className="p-6">
               <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-6">{t('settings.privacy.title')}</h2>
 
+              {cvs.length === 0 ? (
+                <div className="space-y-3">
+                  <p className="text-sm text-gray-600 dark:text-gray-400">{t('settings.privacy.noCv')}</p>
+                  <Link to={`/${lang}/dashboard`} className="btn-primary inline-flex text-sm">
+                    {t('settings.privacy.goToCvs')}
+                  </Link>
+                </div>
+              ) : (
               <div className="space-y-6">
+                {cvs.length > 1 && (
+                  <div>
+                    <label htmlFor="privacy-cv" className="form-label">{t('settings.privacy.selectCv')}</label>
+                    <select
+                      id="privacy-cv"
+                      className="select-base mt-2"
+                      value={selectedCvId ?? ''}
+                      onChange={(e) => setSelectedCvId(Number(e.target.value))}
+                    >
+                      {cvs.map((cv) => (
+                        <option key={cv.id} value={cv.id}>
+                          {cv.original_filename || cv.slug}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {privacyError && (
+                  <p className="text-sm text-red-600" role="alert">{privacyError}</p>
+                )}
+
                 <div>
                   <label className="form-label">{t('settings.privacy.visibility.label')}</label>
                   <div className="mt-2 flex gap-4">
                     <button
                       type="button"
-                      onClick={() => setLinkVisibility('publicWithExpiry')}
+                      onClick={() => handleVisibility('public_with_expiry')}
                       className={`flex-1 rounded-lg border-2 p-4 text-left transition-all ${
-                        linkVisibility === 'publicWithExpiry'
+                        policy?.visibility === 'public_with_expiry'
                           ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20'
                           : 'border-gray-200 dark:border-gray-700 hover:border-gray-300'
                       }`}
@@ -122,9 +261,9 @@ export default function Settings() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setLinkVisibility('privateTokenized')}
+                      onClick={() => handleVisibility('private_tokenized')}
                       className={`flex-1 rounded-lg border-2 p-4 text-left transition-all ${
-                        linkVisibility === 'privateTokenized'
+                        policy?.visibility === 'private_tokenized'
                           ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20'
                           : 'border-gray-200 dark:border-gray-700 hover:border-gray-300'
                       }`}
@@ -136,7 +275,7 @@ export default function Settings() {
                   </div>
                 </div>
 
-                {linkVisibility === 'publicWithExpiry' && (
+                {policy?.visibility === 'public_with_expiry' && (
                   <div>
                     <label htmlFor="expiry" className="form-label">
                       {t('settings.privacy.expiry.label')}
@@ -144,31 +283,23 @@ export default function Settings() {
                     <select
                       id="expiry"
                       value={expiryMonths}
-                      onChange={(e) => setExpiryMonths(Number(e.target.value))}
+                      onChange={(e) => handleExpiry(Number(e.target.value))}
                       className="select-base mt-2"
                     >
-                      <option value={3}>
-                        3 {t('settings.privacy.expiry.months')}
-                      </option>
-                      <option value={6}>
-                        6 {t('settings.privacy.expiry.months')}
-                      </option>
-                      <option value={12}>
-                        12 {t('settings.privacy.expiry.months')}
-                      </option>
-                      <option value={24}>
-                        24 {t('settings.privacy.expiry.months')}
-                      </option>
+                      <option value={3}>3 {t('settings.privacy.expiry.months')}</option>
+                      <option value={6}>6 {t('settings.privacy.expiry.months')}</option>
+                      <option value={12}>12 {t('settings.privacy.expiry.months')}</option>
+                      <option value={24}>24 {t('settings.privacy.expiry.months')}</option>
                     </select>
                   </div>
                 )}
 
-                {linkVisibility === 'privateTokenized' && (
+                {policy?.visibility === 'private_tokenized' && (
                   <div>
                     <label className="form-label">{t('settings.privacy.token.label')}</label>
                     <div className="mt-2 flex gap-2">
                       <code className="flex-1 break-all rounded-lg bg-gray-100 p-3 font-mono text-sm dark:bg-gray-800">
-                        {accessToken}
+                        {policy.accessToken || '—'}
                       </code>
                       <button type="button" onClick={handleRegenerateToken} className="btn-secondary">
                         {t('settings.privacy.token.regenerate')}
@@ -177,26 +308,35 @@ export default function Settings() {
                   </div>
                 )}
 
+                <div>
+                  <label className="form-label">{t('settings.privacy.publicUrl')}</label>
+                  <code className="mt-2 block break-all rounded-lg bg-gray-100 p-3 font-mono text-sm dark:bg-gray-800">
+                    {privacyLoading ? t('common.loading') : policy?.publicUrl || '—'}
+                  </code>
+                </div>
+
                 <div className="flex gap-2">
-                  <button type="button" onClick={handleCopyLink} className="btn-secondary flex-1">
-                    {t('settings.privacy.token.copyLink')}
+                  <button
+                    type="button"
+                    onClick={handleCopyLink}
+                    className="btn-secondary flex-1"
+                    disabled={!policy?.publicUrl}
+                  >
+                    {linkCopied ? t('settings.privacy.copied') : t('settings.privacy.token.copyLink')}
                   </button>
                 </div>
 
                 <div className="border-t border-gray-200 pt-6 dark:border-gray-700">
                   <button
                     type="button"
-                    onClick={() => {
-                      if (confirm(t('settings.privacy.revoke.confirm'))) {
-                        /* Revoke logic */
-                      }
-                    }}
+                    onClick={handleRevoke}
                     className="text-sm font-medium text-red-600 hover:text-red-700"
                   >
                     {t('settings.privacy.revoke.button')}
                   </button>
                 </div>
               </div>
+              )}
             </div>
           </div>
         )}

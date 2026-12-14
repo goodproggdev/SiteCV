@@ -11,6 +11,8 @@ import CookieConsent from "./components/CookieConsent";
 import GaRouteListener from "./components/GaRouteListener";
 import { Navbar, Footer } from "./layout";
 import { supportedLanguages, type Language } from './i18n';
+import { detectPreferredLanguage } from './utils/localizedPath';
+import SeoHead from './components/SeoHead';
 import './i18n';
 
 // Lazy loading per pagine
@@ -59,17 +61,17 @@ function LocalizedRoute({ children }: { children: React.ReactNode }) {
 function AppRoutes() {
   return (
     <Routes>
-      {/* Redirect from root to default language */}
-      <Route path="/" element={<Navigate to="/it" replace />} />
+      {/* La prima visita segue la lingua del browser (it/en); poi vale quella salvata. */}
+      <Route path="/" element={<Navigate to={`/${detectPreferredLanguage()}`} replace />} />
+
+      {/* CV pubblico prima del prefisso lingua, così /u/:slug non diventa lang=u. */}
+      <Route path="/u/:slug" element={<PublicCV />} />
 
       {/* Language-prefixed routes */}
       <Route path="/:lang/*" element={<LocalizedRoute><LocalizedRoutes /></LocalizedRoute>} />
 
-      {/* Legacy public CV routes (keep for backward compatibility) */}
-      <Route path="/u/:slug" element={<PublicCV />} />
-
       {/* 404 fallback */}
-      <Route path="*" element={<Navigate to="/it" replace />} />
+      <Route path="*" element={<Navigate to={`/${detectPreferredLanguage()}`} replace />} />
     </Routes>
   );
 }
@@ -79,11 +81,16 @@ function LocalizedRoutes() {
   const { lang } = useParams<{ lang: string }>();
 
   // Validate language, fallback to it
-  const currentLang = supportedLanguages.includes(lang as Language) ? lang : 'it';
+  const langIsSupported = supportedLanguages.includes(lang as Language);
+  const currentLang = langIsSupported ? lang : detectPreferredLanguage();
 
   useEffect(() => {
     document.documentElement.lang = currentLang ?? 'it';
   }, [currentLang]);
+
+  if (!langIsSupported) {
+    return <Navigate to={`/${currentLang}`} replace />;
+  }
 
   return (
     <Routes>
@@ -135,6 +142,7 @@ function AppShell() {
 function App() {
   return (
     <Router>
+      <SeoHead />
       <GaRouteListener />
       <ErrorBoundary>
         <AppShell />

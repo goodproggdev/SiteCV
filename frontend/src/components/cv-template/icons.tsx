@@ -34,6 +34,12 @@ export const PrinterIcon = (p: SVGProps<SVGSVGElement>) => (
   </Icon>
 );
 
+export const DownloadIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16" />
+  </Icon>
+);
+
 export const ExternalLinkIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon {...p}>
     <path d="M14 5h5v5M19 5l-9 9M8 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-2" />

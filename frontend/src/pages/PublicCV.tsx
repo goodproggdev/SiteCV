@@ -1,5 +1,5 @@
 import React, { useEffect, useState, Suspense, useRef } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import axios from "axios";
 import cvApi from "../api/cvApi";
@@ -42,6 +42,8 @@ function descriptionKeyForCode(code: PublicCvErrorCode): string {
 const PublicCV: React.FC = () => {
   const { t } = useTranslation();
   const { slug } = useParams<{ slug: string }>();
+  const [searchParams] = useSearchParams();
+  const accessToken = searchParams.get("token");
   const [cvData, setCvData] = useState<Record<string, unknown> | null>(null);
   const [fetchError, setFetchError] = useState<{
     code: PublicCvErrorCode;
@@ -68,7 +70,9 @@ const PublicCV: React.FC = () => {
 
     const fetchCV = async () => {
       try {
-        const response = await cvApi.get(`/api/v1/cv/public/${slug}/`);
+        const response = await cvApi.get(`/api/v1/cv/public/${slug}/`, {
+          params: accessToken ? { token: accessToken } : undefined,
+        });
         if (!cancelled) {
           setCvData(response.data);
         }
@@ -87,7 +91,7 @@ const PublicCV: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [slug, accessToken]);
 
   useEffect(() => {
     if (loading) {

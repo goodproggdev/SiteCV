@@ -18,6 +18,9 @@ i18n
   .init({
     resources,
     fallbackLng: 'it',
+    supportedLngs: ['it', 'en'],
+    nonExplicitSupportedLngs: true,
+    load: 'languageOnly',
     debug: import.meta.env.DEV,
     detection: {
       order: ['path', 'localStorage', 'navigator'],

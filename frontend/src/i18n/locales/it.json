@@ -20,8 +20,8 @@
   },
   "marketing": {
     "home": {
-      "title": "Il tuo CV digitale in 2 minuti",
-      "subtitle": "Crea una pagina web professionale che impressiona i recruiter e fa emergere il tuo valore",
+      "title": "Il tuo CV in un link",
+      "subtitle": "Carica il curriculum, controlla l'anteprima e pubblica una pagina che i recruiter aprono dal link.",
       "cta": {
         "primary": "Crea il tuo CV gratis",
         "secondary": "Scopri come funziona"
@@ -38,8 +38,8 @@
             "description": "Modifica in tempo reale: una pagina web sempre pronta da condividere con recruiter e clienti"
           },
           {
-            "title": "Visibilità garantita",
-            "description": "CV indicizzato su Google per essere trovato dai recruiter di tutto il mondo"
+            "title": "Un link da incollare",
+            "description": "Lo metti su LinkedIn o nelle candidature. Chi clicca apre il tuo sito, non un PDF."
           }
         ]
       }
@@ -97,6 +97,65 @@
         }
       }
     }
+  },
+  "publicCv": {
+    "nameFallback": "Il tuo nome",
+    "print": "Stampa CV",
+    "download": "Scarica PDF",
+    "nav": {
+      "home": "Home",
+      "about": "Chi sono",
+      "resume": "Curriculum",
+      "portfolio": "Portfolio",
+      "contact": "Contatti",
+      "hobbies": "Interessi",
+      "interests": "Interessi"
+    },
+    "aboutEyebrow": "Profilo",
+    "aboutTitle": "Chi sono",
+    "personalInfo": "Info personali",
+    "birthdate": "Data di nascita",
+    "email": "Email",
+    "phone": "Telefono",
+    "expertiseEyebrow": "Competenze",
+    "expertiseTitle": "Le mie competenze chiave",
+    "portfolioEyebrow": "Portfolio",
+    "portfolioTitle": "Progetti",
+    "resumeEyebrow": "Curriculum",
+    "resumeTitle": "Esperienza",
+    "work": "Esperienze lavorative",
+    "education": "Formazione",
+    "skillsEyebrow": "Competenze",
+    "skillsTitle": "Competenze",
+    "languagesEyebrow": "Lingue",
+    "languagesTitle": "Lingue",
+    "servicesEyebrow": "Servizi",
+    "servicesTitle": "Cosa offro",
+    "available": "Disponibile per nuovi progetti.",
+    "contactMe": "Contattami",
+    "pricingEyebrow": "Tariffe",
+    "pricingTitle": "Pacchetti",
+    "letsTalk": "Parliamone",
+    "newsEyebrow": "Novità",
+    "newsTitle": "Aggiornamenti",
+    "generatedWith": "Pagina generata con Nordevit — {{name}}",
+    "close": "Chiudi",
+    "hobbiesEyebrow": "Interessi",
+    "hobbiesTitle": "Quello che fai fuori dal lavoro",
+    "salesEyebrow": "Interessi",
+    "salesTitle": "Come si vedono nel lavoro"
+  },
+  "seo": {
+    "homeTitle": "Nordevit | Il CV in un link da condividere",
+    "homeDescription": "Carica il curriculum, controlla l'anteprima e pubblica una pagina con il tuo CV. Il link si incolla su LinkedIn.",
+    "pricingTitle": "Prezzi di pubblicazione | Nordevit",
+    "pricingDescription": "L'anteprima è gratuita. Paghi solo quando pubblichi il link del CV, con hosting e HTTPS.",
+    "privacyTitle": "Privacy | Nordevit",
+    "privacyDescription": "Come Nordevit tratta i dati dell'account e del curriculum.",
+    "termsTitle": "Termini di servizio | Nordevit",
+    "termsDescription": "Condizioni d'uso della piattaforma Nordevit per pubblicare un CV online.",
+    "privateTitle": "Nordevit",
+    "privateDescription": "Area riservata di Nordevit."
   },
   "contact": {
     "title": "Parlaci dei tuoi obiettivi",
@@ -238,7 +297,7 @@
     "saving": "Salvataggio…",
     "saveNow": "Salva ora",
     "backDashboard": "Dashboard",
-    "openPublic": "Apri sito pubblico",
+    "openPublic": "Apri il sito React",
     "openPublicUnavailable": "Slug non disponibile",
     "previewRegion": "Anteprima CV",
     "properties": "Proprietà",
@@ -248,6 +307,8 @@
     "accentTeal": "Teal",
     "headline": "Nome in evidenza",
     "tagline": "Titolo / ruolo",
+    "hobbies": "Interessi e hobby",
+    "hobbiesHint": "Uno per riga. Sul sito diventano schede che spiegano cosa porti nel lavoro.",
     "summary": "Riassunto",
     "persistNote": "I dati si salvano in raw_json. La visibilità pubblica dipende dallo stato di pubblicazione del CV e dalla policy del link (Impostazioni). Non esiste una bozza separata: le modifiche sono quelle salvate sul profilo.",
     "draftVsPublished": "Pubblicazione: se il CV è in bozza, il link pubblico può non essere attivo finché non lo pubblichi dal flusso di pubblicazione.",
@@ -404,6 +465,12 @@
         "label": "Scadenza link",
         "months": "mesi"
       },
+      "selectCv": "CV",
+      "noCv": "Non hai ancora un CV. Creane uno: il link pubblico compare qui.",
+      "goToCvs": "Vai ai tuoi CV",
+      "publicUrl": "Link pubblico",
+      "copied": "Link copiato.",
+      "loadError": "Impossibile caricare il link del CV.",
       "token": {
         "label": "Token accesso",
         "regenerate": "Rigenera token",
@@ -570,7 +637,8 @@
         "about": "Chi siamo",
         "services": "Servizi",
         "pricing": "Prezzi",
-        "contact": "Contatti"
+        "contact": "Contatti",
+        "hobbies": "Interessi"
       },
       "auth": {
         "login": "Accedi",
@@ -662,9 +730,9 @@
     }
   },
   "about": {
-    "title": "Cattura l'attenzione dei ",
-    "highlight": "Recruiter",
-    "subtitle": "Trasforma il tuo curriculum in una pagina web professionale che valorizza il tuo percorso"
+    "title": "Fatti trovare dai ",
+    "highlight": "recruiter",
+    "subtitle": "Il curriculum diventa una pagina che si apre dal link, sul telefono e sul computer."
   },
   "homeStatistics": {
     "items": [
@@ -747,7 +815,7 @@
     "title": "Il tuo CV in un ",
     "highlight": "link professionale",
     "subtitle": "pronto per LinkedIn.",
-    "description": "Carichi PDF o Word, rivedi l'anteprima e poi ottieni un link tipo …/u/tuo-slug da incollare su LinkedIn o nelle candidature: chi clicca apre la tua pagina CV, non il sito generico. La pagina pubblica si crea con la pubblicazione; lo slug è già assegnato in automatico al salvataggio. Nessun costo finché non attivi pubblicazione e piano.",
+    "description": "Carica un PDF o un documento Word, controlla l'anteprima e pubblica il sito con il tuo CV. Il link, ad esempio nordevit.it/u/tuo-nome, si incolla su LinkedIn: chi lo apre vede la tua pagina. Non paghi finché non pubblichi.",
     "imageAlt": "Anteprima di CV digitale ottimizzato per recruiter",
     "outcomes": [
       "Flusso guidato: upload → modifica → anteprima live",
@@ -775,7 +843,7 @@
       },
       {
         "title": "Ottieni il tuo link",
-        "description": "Al salvataggio ottieni uno slug univoco (es. nordevit.com/u/mario-rossi-a1b2c3): è la tua sottopagina CV. Finché non pubblichi, resta privata; il link che metterai su LinkedIn punterà lì."
+        "description": "Al salvataggio ottieni un indirizzo univoco, ad esempio nordevit.it/u/mario-rossi. Finché non pubblichi, la pagina resta privata. Dopo la pubblicazione quel link è il tuo sito."
       },
       {
         "title": "Pubblica quando sei pronto",
@@ -853,19 +921,19 @@
       "title": "Il tuo CV, ",
       "highlight": "sempre online",
       "subtitle": ".",
-      "quote": "Ho inserito il link del mio CV digitale su LinkedIn e ho ricevuto il 40% di visite in più.",
+      "quote": "Ho messo il link del CV su LinkedIn. Chi clicca apre la mia pagina, non un allegato.",
       "quoteAuthor": "Marco G., Senior Developer",
       "descriptionPublic": "Esplora il profilo professionale di {{name}} in un formato web moderno e veloce.",
-      "descriptionPrivate": "Basta inviare PDF pesanti. Nordevit trasforma il tuo curriculum in una ",
-      "descriptionHighlight": "Single Page Application",
-      "descriptionHighlightSuffix": "velocissima.",
+      "descriptionPrivate": "Invece di allegare un PDF, pubblichi una ",
+      "descriptionHighlight": "pagina web",
+      "descriptionHighlightSuffix": "con il tuo CV.",
       "cta": "Vedi prezzi di pubblicazione",
       "defaultName": "Il Tuo Nome",
       "defaultTitle": "La Tua Professione",
-      "defaultSummary": "Dimentica l'invio di vecchi file PDF. Con la nostra piattaforma, il tuo profilo professionale è una Single Page Application moderna sul tuo dominio."
+      "defaultSummary": "Il profilo è una pagina web che aggiorni quando vuoi. Condividi il link al posto del PDF."
     },
     "features": {
-      "badge": "Features",
+      "badge": "Cosa include",
       "title": "Crea il tuo CV in ",
       "highlight": "pochi click",
       "subtitle": "Genera un CV professionale, leggibile e accattivante per far emergere subito le tue competenze.",
@@ -879,8 +947,8 @@
           "description": "CV ottimizzati per i recruiter, con layout chiaro e leggibile su qualsiasi dispositivo."
         },
         "subdomain": {
-          "title": "Subdominio personale",
-          "description": "Ogni CV generato ha un subdominio unico, facilmente accessibile online."
+          "title": "Un link tutto tuo",
+          "description": "Ogni CV pubblicato ha un indirizzo stabile, del tipo nordevit.it/u/il-tuo-nome."
         }
       }
     },

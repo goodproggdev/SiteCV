@@ -277,11 +277,11 @@ const Navbar: React.FC = () => {
 	}, []);
 
 	const marketingNavLinks = [
-		{ href: `/${lang}#home`, label: t('layout.navbar.menu.home') },
-		{ href: `/${lang}#about`, label: t('layout.navbar.menu.about') },
-		{ href: `/${lang}#services`, label: t('layout.navbar.menu.services') },
-		{ href: `/${lang}/pricing`, label: t('layout.navbar.menu.pricing') },
-		{ href: `/${lang}#contact`, label: t('layout.navbar.menu.contact') },
+		{ key: 'home', to: { pathname: `/${lang}`, hash: '#home' }, label: t('layout.navbar.menu.home') },
+		{ key: 'about', to: { pathname: `/${lang}`, hash: '#about' }, label: t('layout.navbar.menu.about') },
+		{ key: 'services', to: { pathname: `/${lang}`, hash: '#services' }, label: t('layout.navbar.menu.services') },
+		{ key: 'pricing', to: `/${lang}/pricing`, label: t('layout.navbar.menu.pricing') },
+		{ key: 'contact', to: { pathname: `/${lang}`, hash: '#contact' }, label: t('layout.navbar.menu.contact') },
 	];
 
 	const navItemClass =
@@ -334,9 +334,9 @@ const Navbar: React.FC = () => {
 							) : (
 								<>
 									{marketingNavLinks.map((link) => (
-										<a key={link.href} href={link.href} className={navItemClass}>
+										<Link key={link.key} to={link.to} className={navItemClass}>
 											{link.label}
-										</a>
+										</Link>
 									))}
 									<button
 										type="button"
@@ -433,14 +433,14 @@ const Navbar: React.FC = () => {
 								) : (
 									<>
 										{marketingNavLinks.map((link) => (
-											<a
-												key={link.href}
-												href={link.href}
+											<Link
+												key={link.key}
+												to={link.to}
 												onClick={() => setMobileMenuOpen(false)}
 												className="px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-800 cursor-pointer"
 											>
 												{link.label}
-											</a>
+											</Link>
 										))}
 										<div className="flex flex-col gap-2 pt-2 border-t border-gray-200 dark:border-gray-800">
 											<button

@@ -69,6 +69,7 @@ function wizardFromRaw(base: Record<string, unknown>, cvId: number): WizardCvSta
     experience: (partial.experience as unknown[]) ?? [],
     education: (partial.education as unknown[]) ?? [],
     skills: partial.skills ?? [],
+    hobbies: partial.hobbies ?? [],
     cvId,
     parsedData: base,
   };
@@ -90,6 +91,7 @@ export default function CvSiteEditor() {
     experience: [],
     education: [],
     skills: [],
+    hobbies: [],
     cvId: null,
     parsedData: null,
   });
@@ -373,7 +375,7 @@ export default function CvSiteEditor() {
               {t('cvEditor.backDashboard')}
             </Link>
             {publicSlug ? (
-              <a href={`/u/${publicSlug}`} target="_blank" rel="noreferrer" className="btn-primary text-sm">
+              <a href={`/u/${publicSlug}`} target="_blank" rel="noopener noreferrer" className="btn-primary text-sm">
                 {t('cvEditor.openPublic')}
               </a>
             ) : (
@@ -592,6 +594,17 @@ export default function CvSiteEditor() {
                   value={wizard.personalInfo.summary || ''}
                   onChange={(e) => patchPersonal('summary', e.target.value)}
                 />
+              </div>
+              <div>
+                <Label htmlFor="ed-hobbies" value={t('cvEditor.hobbies')} />
+                <Textarea
+                  id="ed-hobbies"
+                  rows={4}
+                  className="mt-1"
+                  value={(wizard.hobbies || []).join('\n')}
+                  onChange={(e) => setWizard((w) => ({ ...w, hobbies: e.target.value.split('\n') }))}
+                />
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t('cvEditor.hobbiesHint')}</p>
               </div>
             </div>
 

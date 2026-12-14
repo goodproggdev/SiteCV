@@ -164,6 +164,7 @@ class CVDataAPITest(APITestCase):
         self.assertIn('slug', response.data)
         cv = CVData.objects.get(id=response.data['id'])
         self.assertEqual(cv.raw_json, {})
+        self.assertEqual(cv.template_slug, 'react')
         self.assertTrue(CVLinkPolicy.objects.filter(cv=cv).exists())
 
 
