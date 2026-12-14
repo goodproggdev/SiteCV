@@ -231,4 +231,5 @@ jobs:
 
       - name: Test docker compose
         run: |
+          test -f backend/.env || cp backend/.env.example backend/.env
           docker compose config
