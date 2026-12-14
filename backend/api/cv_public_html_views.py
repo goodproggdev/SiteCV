@@ -155,7 +155,12 @@ def cv_public_shell_view(request, slug: str):
 
     raw = cv.raw_json if isinstance(cv.raw_json, dict) else {}
     page_title, meta_description, tagline = _pick_meta_from_raw(raw, slug)
-    canonical_url = request.build_absolute_uri(request.get_full_path())
+    policy = getattr(cv, "link_policy", None)
+    private = bool(policy and policy.visibility == "private_tokenized")
+    robots = "noindex,nofollow" if private else "index,follow"
+    canonical_url = request.build_absolute_uri(request.path)
+    if private and token:
+        canonical_url = f"{canonical_url}?token={token}"
 
     # Immagine OG: di default generata al volo per CV (nome + tagline + colore
     # categoria, vedi cv_og_image_view/generate_og_image_png), cosi' chi
@@ -204,6 +209,7 @@ def cv_public_shell_view(request, slug: str):
         "html_lang": html_lang,
         "page_title": page_title,
         "meta_description": meta_description,
+        "robots": robots,
         "canonical_url": canonical_url,
         "og_title": page_title,
         "og_description": meta_description,

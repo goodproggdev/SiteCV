@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://nordevit.it/it</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://nordevit.it/it"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nordevit.it/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nordevit.it/it"/>
+  </url>
+  <url>
+    <loc>https://nordevit.it/en</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://nordevit.it/it"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nordevit.it/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nordevit.it/it"/>
+  </url>
+  <url>
+    <loc>https://nordevit.it/it/pricing</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://nordevit.it/it/pricing"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nordevit.it/en/pricing"/>
+  </url>
+  <url>
+    <loc>https://nordevit.it/en/pricing</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://nordevit.it/it/pricing"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nordevit.it/en/pricing"/>
+  </url>
+  <url>
+    <loc>https://nordevit.it/it/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://nordevit.it/it/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nordevit.it/en/privacy"/>
+  </url>
+  <url>
+    <loc>https://nordevit.it/en/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://nordevit.it/it/privacy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nordevit.it/en/privacy"/>
+  </url>
+  <url>
+    <loc>https://nordevit.it/it/terms</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://nordevit.it/it/terms"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nordevit.it/en/terms"/>
+  </url>
+  <url>
+    <loc>https://nordevit.it/en/terms</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://nordevit.it/it/terms"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nordevit.it/en/terms"/>
+  </url>
+</urlset>

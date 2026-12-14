@@ -144,6 +144,7 @@ def parse_cv_upload_view(request):
             category=category,
             target_positions=target_positions,
             show_pricing=show_pricing,
+            template_slug='react',
         )
 
         # Create default link policy
@@ -180,6 +181,7 @@ def create_cv_draft_view(request):
             raw_json={},
             original_filename='',
             structured_profile={},
+            template_slug='react',
         )
         CVLinkPolicy.objects.create(
             cv=cv,
@@ -922,6 +924,7 @@ class CVPublicView(APIView):
         payload["_category"] = cv.category
         payload["_show_pricing"] = cv.show_pricing
         payload["_template_slug"] = cv.template_slug
+        payload["_language"] = cv.language
         return Response(payload, status=status.HTTP_200_OK)
 
 

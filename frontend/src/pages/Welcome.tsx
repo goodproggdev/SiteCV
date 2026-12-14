@@ -1,7 +1,7 @@
 import UploadButton from "../components/UploadButton";
 import cv from "../assets/testCV.jpg";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 const Welcome = () => {
   const { t } = useTranslation();
@@ -53,17 +53,17 @@ const Welcome = () => {
 
             <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap lg:justify-start">
               <UploadButton buttonClassName="btn-primary btn-lg w-full sm:w-auto" buttonText={t("welcome.cta.primary")} />
-              <a
-                href={`/${lang}#preview`}
+              <Link
+                to={{ pathname: `/${lang}`, hash: "#preview" }}
                 className="btn-secondary btn-lg inline-flex w-full items-center justify-center gap-2 sm:w-auto"
               >
                 {t("welcome.cta.secondary")}
-              </a>
+              </Link>
             </div>
             <p className="mt-4 text-center text-sm text-gray-500 dark:text-gray-400 lg:text-left">
-              <a href={`/${lang}#price`} className="font-medium text-indigo-600 underline-offset-2 hover:underline dark:text-indigo-400">
+              <Link to={{ pathname: `/${lang}`, hash: "#price" }} className="font-medium text-indigo-600 underline-offset-2 hover:underline dark:text-indigo-400">
                 {t("welcome.cta.pricing")}
-              </a>
+              </Link>
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-gray-500 dark:text-gray-400 lg:justify-start">

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getRouteLangFromBrowser } from '../utils/localizedPath';
 import { ensureGa4ScriptForAcceptedUser, trackPageView } from '../analytics/ga4';
@@ -37,7 +38,7 @@ const CookieConsent: React.FC = () => {
                 <div className="text-sm text-gray-600 dark:text-gray-400">
                     <p>
                         {t('components.cookieConsent.text')}{' '}
-                        <a href={`/${getRouteLangFromBrowser()}/privacy`} className="text-indigo-600 hover:underline font-medium cursor-pointer">{t('components.cookieConsent.privacyLink')}</a>.
+                        <Link to={`/${getRouteLangFromBrowser()}/privacy`} className="text-indigo-600 hover:underline font-medium cursor-pointer">{t('components.cookieConsent.privacyLink')}</Link>.
                     </p>
                 </div>
                 <div className="flex items-center gap-3">

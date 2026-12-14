@@ -12,8 +12,12 @@ from rest_framework_simplejwt.views import (
 )
 from .views import analyze_cv, contact_view, upload_file
 from api.cv_public_html_views import cv_public_shell_view
+from api.seo_views import robots_txt, sitemap_xml
 
 urlpatterns = [
+    path('robots.txt', robots_txt, name='robots-txt'),
+    path('sitemap.xml', sitemap_xml, name='sitemap-xml'),
+
     # Admin
     path('admin/', admin.site.urls),
 

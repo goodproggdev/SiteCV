@@ -29,7 +29,7 @@ export default function CVPublishStep({ cvData }: CVPublishStepProps) {
     setIsPublishing(true);
     setPublishError(null);
     try {
-      await updateCVLinkPolicy(
+      const policy = await updateCVLinkPolicy(
         cvData.cvId,
         isPublic ? 'public_with_expiry' : 'private_tokenized',
         expiryMonths,
@@ -37,13 +37,16 @@ export default function CVPublishStep({ cvData }: CVPublishStepProps) {
       // Lo slug reale del CV vive in `cvData.slug` (assegnato dal backend all'upload/creazione,
       // vedi CVUploadStep.tsx) — NON dentro `parsedData`, che contiene solo i dati del template
       // e non ha mai avuto una chiave "slug". Usarlo da li' produceva un link rotto (/u/ senza
-      // slug -> 404).
+      // slug -> 404). Il backend restituisce l'URL del sito React, token incluso se il link è privato.
       const slug = cvData.slug || customSlug;
-      if (!slug) {
+      if (policy.public_url) {
+        setCvUrl(policy.public_url);
+      } else if (!slug) {
         setPublishError(t('builder.publish.errorNoSlug'));
         return;
+      } else {
+        setCvUrl(`${window.location.origin}/u/${slug}`);
       }
-      setCvUrl(`${window.location.origin}/u/${slug}`);
       setPublished(true);
     } catch {
       setPublishError(t('errors.upload.generic'));

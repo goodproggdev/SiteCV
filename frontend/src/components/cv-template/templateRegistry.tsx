@@ -14,6 +14,7 @@ export interface PublicCvTemplateProps {
  */
 const TEMPLATES: Record<string, ComponentType<PublicCvTemplateProps>> = {
   default: PublicCvTemplateDefault,
+  react: PublicCvTemplateDefault,
 };
 
 export function getPublicCvTemplate(templateSlug: string | null | undefined): ComponentType<PublicCvTemplateProps> {

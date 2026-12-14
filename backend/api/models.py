@@ -239,10 +239,12 @@ class CVLinkPolicy(models.Model):
         return True
 
     def get_public_url(self, base_url=''):
-        """Get the public URL for this CV."""
-        if self.visibility == 'private_tokenized':
-            return f"{base_url}/cv/private/{self.access_token}"
-        return f"{base_url}/cv/public/{self.cv.slug}"
+        """URL del sito React pubblico. I link privati portano il token in query."""
+        base = (base_url or "").rstrip("/")
+        slug = self.cv.slug
+        if self.visibility == "private_tokenized" and self.access_token:
+            return f"{base}/u/{slug}?token={self.access_token}"
+        return f"{base}/u/{slug}"
 
 
 # ==============================================================================

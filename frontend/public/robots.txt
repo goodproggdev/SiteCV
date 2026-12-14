@@ -1,0 +1,21 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+Disallow: /admin/
+Disallow: /it/dashboard
+Disallow: /en/dashboard
+Disallow: /it/settings
+Disallow: /en/settings
+Disallow: /it/builder
+Disallow: /en/builder
+Disallow: /it/forgot-password
+Disallow: /en/forgot-password
+Disallow: /it/reset-password
+Disallow: /en/reset-password
+Disallow: /it/verify-email
+Disallow: /en/verify-email
+Disallow: /it/payment
+Disallow: /en/payment
+
+Sitemap: https://nordevit.it/sitemap.xml
